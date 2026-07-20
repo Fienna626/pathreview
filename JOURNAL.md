@@ -45,4 +45,41 @@ work history cause an `IndexError` crash.
   (`np.float_` removed in NumPy 2.0). This only affects RAG features, not this issue.
 
 ### Hours logged this week
-- Environment setup & issue claim: _<fill in>_
+- Environment setup & issue claim: _<3 hours>_
+
+---
+
+## Week 8 — Reproduction & Solution Plan
+
+**Date:** 2026-07-19
+
+**Issue being worked:** [#1 — Resume parser raises `IndexError` on resumes with no work experience section](https://github.com/jamjamgobambam/pathreview/issues/1)
+
+### Reproduction summary
+I reproduced the parser problem locally by running the targeted unit suite:
+
+```bash
+.venv\Scripts\python.exe -m pytest tests/unit/test_resume_parser.py -q
+```
+
+Observed result:
+- 5 failures in `tests/unit/test_resume_parser.py`
+- The parser does not reliably detect sections such as `Experience`, `Education`, and `Skills` for simple plain-text and Markdown resumes
+- The current implementation is therefore not yet robust for minimal resumes, including the new-graduate case described in the issue
+
+### Evidence recorded
+- Reproduction command: `.venv\Scripts\python.exe -m pytest tests/unit/test_resume_parser.py -q`
+- Failure mode: section detection returns empty results for common resume examples, and markdown syntax is not stripped as expected by the existing tests
+
+### Solution plan
+1. Inspect `ingestion/parsers/resume_parser.py` and the current regression tests in `tests/unit/test_resume_parser.py`.
+2. Fix the parser so it handles missing or empty experience sections gracefully and detects standard resume sections reliably for plain-text and Markdown resumes.
+3. Add or refine regression tests covering missing experience sections and standard resume content.
+4. Re-run the targeted unit tests and relevant quality checks before preparing the PR.
+
+### Notes
+- The work is being recorded on branch `fix/1-resume-parser-index-error`.
+- A companion planning file has been added at `PLAN.md` with the implementation steps and file list.
+
+### Hours logged this week
+- Reproduction & solution planning: _<2 hours>_
