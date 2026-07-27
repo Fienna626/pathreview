@@ -5,8 +5,7 @@ from pypdf import PdfReader
 
 from .base import BaseParser, ParseResult
 
-
-SECTION_HEADERS = {
+SECTION_HEADERS = (
     "experience",
     "education",
     "skills",
@@ -20,7 +19,7 @@ SECTION_HEADERS = {
     "technical skills",
     "professional experience",
     "work experience",
-}
+)
 
 
 class ResumeParser(BaseParser):
@@ -74,8 +73,8 @@ class ResumeParser(BaseParser):
                 metadata=metadata,
                 source_type="resume",
             )
-        except Exception as e:
-            raise ValueError(f"Failed to parse PDF: {str(e)}")
+        except Exception as exc:
+            raise ValueError(f"Failed to parse PDF: {str(exc)}") from exc
 
     def _parse_markdown(self, content: str) -> ParseResult:
         """Extract text from markdown resume, stripping markdown syntax."""
@@ -98,8 +97,8 @@ class ResumeParser(BaseParser):
 
     def _strip_markdown(self, content: str) -> str:
         """Remove markdown syntax from content."""
-        # Remove markdown headers
-        text = re.sub(r"^#+\s+", "", content, flags=re.MULTILINE)
+        # Remove markdown headers, including headings with leading whitespace.
+        text = re.sub(r"^\s*#{1,6}\s+", "", content, flags=re.MULTILINE)
 
         # Remove markdown links [text](url)
         text = re.sub(r"\[([^\]]+)\]\(([^\)]+)\)", r"\1", text)
@@ -126,21 +125,24 @@ class ResumeParser(BaseParser):
 
     def _detect_sections(self, text: str) -> list[str]:
         """Detect common resume sections from text."""
+        if not text or not text.strip():
+            return []
+
         detected = []
         text_lower = text.lower()
 
         for section in SECTION_HEADERS:
-            # Look for section header patterns
+            section_pattern = re.escape(section)
             patterns = [
-                rf"^{re.escape(section)}\s*$",
-                rf"^{re.escape(section)}\s*[:|-]",
-                rf"\n{re.escape(section)}\s*$",
-                rf"\n{re.escape(section)}\s*[:|-]",
+                rf"^\s*#{1,6}\s*{section_pattern}\s*(?::|-)?\s*$",
+                rf"^\s*{section_pattern}\s*(?::|-)?\s*$",
+                rf"^\s*#{1,6}\s*{section_pattern}\s*(?::|-)?",
+                rf"^\s*{section_pattern}\s*(?::|-)?",
             ]
 
             for pattern in patterns:
-                if re.search(pattern, text_lower, re.MULTILINE):
+                if re.search(pattern, text_lower, flags=re.MULTILINE):
                     detected.append(section.title())
                     break
 
-        return list(set(detected))  # Remove duplicates
+        return detected

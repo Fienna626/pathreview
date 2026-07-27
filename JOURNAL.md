@@ -83,3 +83,34 @@ Observed result:
 
 ### Hours logged this week
 - Reproduction & solution planning: _<2 hours>_
+
+## Week 9 — Solution building & PR submission
+
+### Check-in 1 (mid-week)
+
+**Current progress:**
+Implemented the resume parser fix by hardening section detection and markdown stripping in `ingestion/parsers/resume_parser.py`. The parser now detects common resume sections for plain-text and markdown resumes, and it handles resumes with missing or empty experience sections without crashing.
+
+**Next steps:**
+Finish the regression tests and verify the targeted unit suite and quality checks before preparing the PR.
+
+**Blockers:**
+The local Windows shell does not expose `make`, so I verified the equivalent checks with the project virtual environment directly.
+
+---
+
+### Check-in 2 (end of week)
+
+**PR link:** [link to your submitted pull request]
+
+**Branch:** `fix/1-resume-parser-index-error`
+
+**What you built:**
+I updated the resume parser to detect standard resume sections more reliably and to handle resumes without a work-experience section or with an empty experience heading safely. The parser now also strips markdown headings more robustly, which improves parsing for simple and markdown-based resumes.
+
+**Tests added or updated:**
+Updated `tests/unit/test_resume_parser.py` to cover resumes with no experience section, resumes with an empty experience heading, and the existing markdown/section detection behavior.
+
+**Self-review confirmation:** [x] make check passes  [x] make test-unit passes
+
+**Draft PR feedback received from:** none
